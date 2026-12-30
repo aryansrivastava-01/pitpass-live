@@ -12,57 +12,40 @@ const base = {
   'aria-hidden': true,
 };
 
-export function SunIcon(props) {
+export function OverviewIcon(props) {
   return (
     <svg {...base} {...props}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      <rect x="3" y="3" width="7" height="9" rx="1.5" />
+      <rect x="14" y="3" width="7" height="5" rx="1.5" />
+      <rect x="14" y="12" width="7" height="9" rx="1.5" />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" />
     </svg>
   );
 }
 
-export function PanelGridIcon(props) {
+export function ActivityIcon(props) {
   return (
     <svg {...base} {...props}>
-      <rect x="3" y="4" width="18" height="14" rx="2" />
-      <path d="M3 11h18M9 4v14M15 4v14M8 21h8M12 18v3" />
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
     </svg>
   );
 }
 
-export function FlowIcon(props) {
+export function AnalysisIcon(props) {
   return (
     <svg {...base} {...props}>
-      <circle cx="5" cy="6" r="2.5" />
-      <circle cx="19" cy="6" r="2.5" />
-      <circle cx="12" cy="18" r="2.5" />
-      <path d="M7.5 6h9M6.2 8.2l4.5 7.6M17.8 8.2l-4.5 7.6" />
+      <path d="M3 3v18h18" />
+      <path d="M18 9l-5 5-4-4-3 3" />
     </svg>
   );
 }
 
-export function BatteryIcon(props) {
+export function HistoryIcon(props) {
   return (
     <svg {...base} {...props}>
-      <rect x="2" y="7" width="18" height="10" rx="2" />
-      <path d="M22 10v4M10 10l-2 2h4l-2 2" />
-    </svg>
-  );
-}
-
-export function DemandIcon(props) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-    </svg>
-  );
-}
-
-export function WaterIcon(props) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M12 2.7C8.5 7.3 6 10.6 6 14a6 6 0 0 0 12 0c0-3.4-2.5-6.7-6-11.3z" />
-      <path d="M9.5 15.2a2.8 2.8 0 0 0 2.5 1.8" />
+      <ellipse cx="12" cy="5" rx="9" ry="3" />
+      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+      <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
     </svg>
   );
 }
@@ -76,10 +59,29 @@ export function ReportIcon(props) {
   );
 }
 
-export function MoonIcon(props) {
+export function AlertIcon(props) {
   return (
     <svg {...base} {...props}>
-      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <path d="M12 9v4M12 17h.01" />
+    </svg>
+  );
+}
+
+export function CpuIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="6" y="6" width="12" height="12" rx="2" />
+      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+    </svg>
+  );
+}
+
+export function SettingsIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
   );
 }
@@ -110,19 +112,27 @@ export function PrintIcon(props) {
   );
 }
 
-export function ShieldIcon(props) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M12 2l8 3v6c0 5.25-3.4 9.9-8 11-4.6-1.1-8-5.75-8-11V5l8-3z" />
-      <path d="M9 12l2 2 4-4" />
-    </svg>
-  );
-}
-
 export function MenuIcon(props) {
   return (
     <svg {...base} {...props}>
       <path d="M3 6h18M3 12h18M3 18h18" />
+    </svg>
+  );
+}
+
+export function SunIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  );
+}
+
+export function MoonIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
     </svg>
   );
 }

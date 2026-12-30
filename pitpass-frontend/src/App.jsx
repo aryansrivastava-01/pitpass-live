@@ -1,35 +1,49 @@
 import React, { useEffect, useState } from 'react';
 import {
-  BatteryIcon,
-  DemandIcon,
+  ActivityIcon,
+  AlertIcon,
+  AnalysisIcon,
+  CpuIcon,
   DownloadIcon,
-  FlowIcon,
+  HistoryIcon,
   MenuIcon,
   MoonIcon,
-  PanelGridIcon,
+  OverviewIcon,
   RefreshIcon,
   ReportIcon,
-  ShieldIcon,
+  SettingsIcon,
   SunIcon,
-  WaterIcon,
 } from './components/Icons.jsx';
-import { BatteryBmsModule, DemandGridModule } from './modules/PowerModules.jsx';
-import { ReportsAlertsModule, WaterBuoyModule } from './modules/SiteReportModules.jsx';
-import { EnergyFlowModule, PanelHealthModule, SolarOverviewModule } from './modules/SolarModules.jsx';
-import { CONNECTION_STATES, PIT_ID, useTelemetry } from './useTelemetry.js';
+import { IntroScreen } from './components/IntroScreen.jsx';
+import { AlertsPage, DevicesPage, SettingsPage } from './pages/AlertsDevicesSettings.jsx';
+import { HistoricalDataPage } from './pages/HistoricalDataPage.jsx';
+import { LiveMonitoringPage } from './pages/LiveMonitoringPage.jsx';
+import { OverviewPage } from './pages/OverviewPage.jsx';
+import { ParameterAnalysisPage } from './pages/ParameterAnalysisPage.jsx';
+import { ReportsPage } from './pages/ReportsPage.jsx';
+import { CONNECTION_STATES, PIT_ID, useEnterpriseTelemetry } from './services/telemetryService.js';
 
-const MODULES = [
-  { id: 'solar', num: '01', label: 'Solar Overview', short: 'PV Output & kWh', Icon: SunIcon },
-  { id: 'panels', num: '02', label: 'Panel / String Health', short: 'Ch-A vs Ch-B', Icon: PanelGridIcon },
-  { id: 'flow', num: '03', label: 'Energy Flow', short: 'Live Routing Map', Icon: FlowIcon },
-  { id: 'battery', num: '04', label: 'Battery & BMS', short: 'V / Signed A / SOC', Icon: BatteryIcon },
-  { id: 'demand', num: '05', label: 'Demand & Grid', short: 'Load & Shortfall', Icon: DemandIcon },
-  { id: 'water', num: '06', label: 'Mine-Water & Buoy', short: 'ESP32 & Hardware', Icon: WaterIcon },
-  { id: 'reports', num: '07', label: 'Reports & Alerts', short: 'Logs & Full CSV', Icon: ReportIcon },
+const SIDEBAR_MODULES = [
+  { id: 'overview', num: '01', label: 'Overview', short: 'Executive Snapshot', Icon: OverviewIcon },
+  { id: 'live', num: '02', label: 'Live Monitoring', short: 'Cards & Energy Flow', Icon: ActivityIcon },
+  { id: 'analysis', num: '03', label: 'Parameter Analysis', short: 'Deep Trends & Bands', Icon: AnalysisIcon },
+  { id: 'history', num: '04', label: 'Historical Data', short: 'Archive & CSV Export', Icon: HistoryIcon },
+  { id: 'reports', num: '05', label: 'Reports & Docs', short: '7 Report Categories', Icon: ReportIcon },
+  { id: 'alerts', num: '06', label: 'Alerts & Notifications', short: 'Active & Resolved', Icon: AlertIcon },
+  { id: 'devices', num: '07', label: 'Device Management', short: 'Nodes & Buoy Media', Icon: CpuIcon },
+  { id: 'settings', num: '08', label: 'Settings', short: 'Thresholds & Prefs', Icon: SettingsIcon },
 ];
 
 export default function App() {
-  const [active, setActive] = useState('solar');
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      return sessionStorage.getItem('pitpass_entered') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const [active, setActive] = useState('overview');
+  const [selectedParam, setSelectedParam] = useState('temp');
   const [scenario, setScenario] = useState('auto');
   const [theme, setTheme] = useState(() => {
     try {
@@ -42,17 +56,18 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState('');
 
-  const data = useTelemetry(scenario);
+  const data = useEnterpriseTelemetry(scenario);
   const conn = CONNECTION_STATES[data.mode] || CONNECTION_STATES.simulation;
+  const activeAlertCount = data.alerts.filter((a) => a.status === 'ACTIVE').length;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B0F14' : '#F3F5F7');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#171B22' : '#EEF2F5');
     try {
       localStorage.setItem('pitpass-theme', theme);
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [theme]);
 
@@ -70,6 +85,15 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const enterPlatform = () => {
+    setShowIntro(false);
+    try {
+      sessionStorage.setItem('pitpass_entered', '1');
+    } catch {
+      // ignore
+    }
+  };
+
   const navigate = (id) => {
     setActive(id);
     setDrawerOpen(false);
@@ -77,39 +101,44 @@ export default function App() {
     setQuery('');
   };
 
-  const filteredModules = MODULES.filter(
+  const openAnalysis = (paramId) => {
+    setSelectedParam(paramId);
+    navigate('analysis');
+  };
+
+  const statusLabel =
+    data.waterLive && !data.hasMeasuredSolar
+      ? 'CONNECTED · LIVE WATER + SIM SOLAR'
+      : conn.label;
+
+  if (showIntro) {
+    return <IntroScreen onEnter={enterPlatform} connectionLabel={statusLabel} />;
+  }
+
+  const currentMod = SIDEBAR_MODULES.find((m) => m.id === active) || SIDEBAR_MODULES[0];
+  const filteredModules = SIDEBAR_MODULES.filter(
     (m) =>
       m.label.toLowerCase().includes(query.toLowerCase()) ||
       m.short.toLowerCase().includes(query.toLowerCase()) ||
       m.num.includes(query)
   );
 
-  const s = data.latest || {};
-  const hybridBadge =
-    data.waterLive && !data.hasMeasuredSolar
-      ? 'HYBRID · LIVE WATER + SIM SOLAR'
-      : conn.label;
-
   return (
     <div className="os-shell">
       {drawerOpen && <div className="os-backdrop" onClick={() => setDrawerOpen(false)} />}
 
-      <aside className={drawerOpen ? 'os-dock open' : 'os-dock'} aria-label="PitPass Module Navigation">
+      <aside className={drawerOpen ? 'os-dock open' : 'os-dock'} aria-label="PitPass Sidebar Navigation">
         <div className="dock-brand">
-          <div className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
+          <div className="pp-badge">PP</div>
           <div>
             <strong>PITPASS</strong>
-            <small className="mono">SITE {PIT_ID} · TELEMETRY OS</small>
+            <small className="mono">INDUSTRIAL OS · {PIT_ID}</small>
           </div>
         </div>
 
-        <div className="dock-section-label">OPERATIONS MODULES</div>
+        <div className="dock-section-label">PLATFORM MODULES</div>
         <nav className="dock-nav">
-          {MODULES.map(({ id, num, label, short, Icon }) => {
+          {SIDEBAR_MODULES.map(({ id, num, label, short, Icon }) => {
             const isActive = active === id;
             return (
               <button
@@ -129,28 +158,24 @@ export default function App() {
         </nav>
 
         <div className="dock-telemetry-summary">
-          <div className="dock-section-label">BUS SUMMARY</div>
+          <div className="dock-section-label">SITE SUMMARY</div>
+          <div className="dock-stat-row mono">
+            <span>Water Temp</span>
+            <strong>{data.latestRaw?.temp != null ? `${data.latestRaw.temp}°C` : data.latest?.temp != null ? `${data.latest.temp}°C` : 'No data'}</strong>
+          </div>
           <div className="dock-stat-row mono">
             <span>PV Total</span>
-            <strong>{s.pv_total_w != null ? `${s.pv_total_w} W` : '—'}</strong>
+            <strong>{data.latest?.pv_total_w != null ? `${data.latest.pv_total_w} W` : '—'}</strong>
           </div>
           <div className="dock-stat-row mono">
             <span>Battery</span>
-            <strong>{s.batt_soc != null ? `${s.batt_soc}%` : '—'}</strong>
-          </div>
-          <div className="dock-stat-row mono">
-            <span>Water Temp</span>
-            <strong>{data.latestRaw?.temp != null ? `${data.latestRaw.temp}°C` : s.temp != null ? `${s.temp}°C` : 'No data'}</strong>
+            <strong>{data.latest?.batt_soc != null ? `${data.latest.batt_soc}%` : '—'}</strong>
           </div>
         </div>
 
-        <div className="dock-safety">
-          <ShieldIcon />
-          <div>
-            <strong>Monitoring Layer Only</strong>
-            <span>No direct ESP32 mains switching.</span>
-          </div>
-        </div>
+        <button className="intro-revisit-btn" onClick={() => setShowIntro(true)}>
+          ← Company Introduction
+        </button>
       </aside>
 
       <div className="os-workspace">
@@ -159,70 +184,88 @@ export default function App() {
             <button
               className="icon-btn mobile-only"
               onClick={() => setDrawerOpen((v) => !v)}
-              aria-label="Toggle module dock"
+              aria-label="Toggle sidebar"
             >
               <MenuIcon />
             </button>
-
-            <div className="status-cluster">
-              <span className="status-pill" data-tone={conn.tone}>
-                <i className="pulse-dot" />
-                {hybridBadge}
-              </span>
-              <span className="mono muted topbar-sub">{conn.sub(data.lastSeen)}</span>
+            <div>
+              <strong className="topbar-title">{currentMod.label}</strong>
+              <span className="topbar-crumb mono muted">PitPass Industrial · {PIT_ID}</span>
             </div>
           </div>
 
           <div className="topbar-actions">
-            <button
-              className="cmd-trigger mono"
-              onClick={() => setPaletteOpen(true)}
-              title="Quick jump (Ctrl/Cmd + K)"
-            >
-              <span>Jump to module…</span>
+            <div className="status-cluster">
+              <span className="status-pill" data-tone={conn.tone}>
+                <i className="pulse-dot" />
+                {statusLabel}
+              </span>
+              <span className="mono muted topbar-sub">{conn.sub(data.lastSeen)}</span>
+            </div>
+
+            <button className="cmd-trigger mono" onClick={() => setPaletteOpen(true)} title="Quick jump (Cmd/Ctrl + K)">
+              <span>Quick jump…</span>
               <kbd>⌘K</kbd>
             </button>
 
             <button
-              className={data.alerts.length ? 'alert-pill has-alerts mono' : 'alert-pill mono'}
-              onClick={() => navigate('reports')}
-              title="View active alerts and diagnostics"
+              className={activeAlertCount ? 'alert-pill has-alerts mono' : 'alert-pill mono'}
+              onClick={() => navigate('alerts')}
             >
-              {data.alerts.length} {data.alerts.length === 1 ? 'ALERT' : 'ALERTS'}
+              {activeAlertCount} {activeAlertCount === 1 ? 'ALERT' : 'ALERTS'}
             </button>
 
-            <button className="icon-btn" onClick={data.exportCsv} title="Export full telemetry CSV">
+            <button className="icon-btn" onClick={data.exportFullBackendCsv} title="Export full telemetry CSV">
               <DownloadIcon />
             </button>
 
-            <button className="icon-btn" onClick={data.refresh} title="Refresh telemetry">
+            <button className="icon-btn" onClick={data.refresh} title="Sync telemetry">
               <RefreshIcon />
             </button>
 
             <button
               className="theme-toggle"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-              title={`Switch to ${theme === 'dark' ? 'Field Light' : 'Control Dark'} mode`}
+              title="Toggle theme"
             >
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-              <span>{theme === 'dark' ? 'Field Light' : 'Control Dark'}</span>
             </button>
+
+            <div className="user-chip" title="Lead Engineer · PitPass Industrial">
+              <span className="user-avatar mono">AS</span>
+            </div>
           </div>
         </header>
 
         <main className="os-viewport">
           <div key={active} className="module-transition">
-            {active === 'solar' && <SolarOverviewModule data={data} onNavigate={navigate} />}
-            {active === 'panels' && (
-              <PanelHealthModule data={data} scenario={scenario} onScenarioChange={setScenario} />
+            {active === 'overview' && <OverviewPage data={data} onNavigate={navigate} onAnalyze={openAnalysis} />}
+            {active === 'live' && (
+              <LiveMonitoringPage
+                data={data}
+                scenario={scenario}
+                onScenarioChange={setScenario}
+                onAnalyze={openAnalysis}
+              />
             )}
-            {active === 'flow' && (
-              <EnergyFlowModule data={data} scenario={scenario} onScenarioChange={setScenario} />
+            {active === 'analysis' && (
+              <ParameterAnalysisPage
+                data={data}
+                selectedParamId={selectedParam}
+                onSelectParam={setSelectedParam}
+              />
             )}
-            {active === 'battery' && <BatteryBmsModule data={data} />}
-            {active === 'demand' && <DemandGridModule data={data} />}
-            {active === 'water' && <WaterBuoyModule data={data} />}
-            {active === 'reports' && <ReportsAlertsModule data={data} />}
+            {active === 'history' && <HistoricalDataPage data={data} />}
+            {active === 'reports' && <ReportsPage data={data} />}
+            {active === 'alerts' && <AlertsPage data={data} />}
+            {active === 'devices' && <DevicesPage data={data} />}
+            {active === 'settings' && (
+              <SettingsPage
+                data={data}
+                theme={theme}
+                onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              />
+            )}
           </div>
         </main>
       </div>
@@ -233,7 +276,7 @@ export default function App() {
             <input
               autoFocus
               type="text"
-              placeholder="Jump to PitPass OS module (e.g. Energy Flow, Water, Reports)..."
+              placeholder="Jump to module (Overview, Live, Analysis, History, Reports, Alerts, Devices, Settings)..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
