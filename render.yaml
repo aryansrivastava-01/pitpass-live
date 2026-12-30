@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pitpass-live
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DEVICE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SEED_INITIAL
+        value: "1"
+      - key: STALE_SECONDS
+        value: "300"

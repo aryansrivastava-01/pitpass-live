@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.db
+*.db-journal
+pitpass-frontend/node_modules/
+pitpass-frontend/dist/
+pitpass-frontend/.env
